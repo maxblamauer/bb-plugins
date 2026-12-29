@@ -1,0 +1,54 @@
+{
+  "name": "bb-plugin-sketch",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": [
+    "bb-plugin",
+    "charts",
+    "diagrams",
+    "flowchart",
+    "timeline",
+    "checklist",
+    "tables",
+    "hand-drawn",
+    "markdown"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxblamauer/bb-plugins.git",
+    "directory": "bb-plugin-sketch"
+  },
+  "type": "module",
+  "engines": {
+    "bb": ">=0.52",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "bb": {
+    "name": "Sketch",
+    "description": "Draw charts, checklists, timelines, flow diagrams and comparisons in replies as hand-drawn cards, and give tables a pen-and-paper look.",
+    "branding": {
+      "icon": "ChartColumn"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx",
+    "skills": [
+      "skills"
+    ]
+  },
+  "dependencies": {
+    "roughjs": "^4.6.6"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0",
+    "@fontsource/kalam": "^5.2.5"
+  },
+  "bbMarketplace": {
+    "category": "thread-content",
+    "screenshots": [
+      "./screenshots/blocks-light.png",
+      "./screenshots/blocks-dark.png"
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "name": "bb-plugin-pretty-themes",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": [
+    "bb-plugin",
+    "theme",
+    "palette",
+    "dark-mode",
+    "light-mode",
+    "syntax-highlighting",
+    "serif"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxblamauer/bb-plugins.git",
+    "directory": "bb-plugin-pretty-themes"
+  },
+  "type": "module",
+  "bb": {
+    "name": "Pretty Themes",
+    "description": "Switch bb to a warm ivory-and-coral palette with serif replies, in light and dark, with 8 choices of code colors.",
+    "branding": {
+      "icon": "Palette"
+    },
+    "server": "./server.ts",
+    "skills": [
+      "skills"
+    ],
+    "themes": [
+      {
+        "id": "pretty",
+        "name": "Pretty Light & Dark",
+        "description": "Warm ivory light and charcoal dark, a coral accent, and serif replies",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "one-light",
+          "dark": "one-dark-pro"
+        }
+      },
+      {
+        "id": "pretty-github",
+        "name": "Pretty Light & Dark · GitHub code",
+        "description": "Pretty Light & Dark with GitHub code colors",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "github-light",
+          "dark": "github-dark"
+        }
+      },
+      {
+        "id": "pretty-catppuccin",
+        "name": "Pretty Light & Dark · Catppuccin code",
+        "description": "Pretty Light & Dark with Catppuccin code colors",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "catppuccin-latte",
+          "dark": "catppuccin-mocha"
+        }
+      },
+      {
+        "id": "pretty-rose-pine",
+        "name": "Pretty Light & Dark · Rosé Pine code",
+        "description": "Pretty Light & Dark with Rosé Pine code colors",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "rose-pine-dawn",
+          "dark": "rose-pine-moon"
+        }
+      },
+      {
+        "id": "pretty-vitesse",
+        "name": "Pretty Light & Dark · Vitesse code",
+        "description": "Pretty Light & Dark with Vitesse code colors",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "vitesse-light",
+          "dark": "vitesse-dark"
+        }
+      },
+      {
+        "id": "pretty-everforest",
+        "name": "Pretty Light & Dark · Everforest code",
+        "description": "Pretty Light & Dark with Everforest code colors",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "everforest-light",
+          "dark": "everforest-dark"
+        }
+      },
+      {
+        "id": "pretty-solarized",
+        "name": "Pretty Light & Dark · Solarized code",
+        "description": "Pretty Light & Dark with Solarized code colors",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "solarized-light",
+          "dark": "solarized-dark"
+        }
+      },
+      {
+        "id": "pretty-min",
+        "name": "Pretty Light & Dark · Minimal code",
+        "description": "Pretty Light & Dark with Minimal code colors",
+        "css": "./themes/pretty.css",
+        "codeTheme": {
+          "light": "min-light",
+          "dark": "min-dark"
+        }
+      }
+    ]
+  },
+  "bbMarketplace": {
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./screenshots/theme-light.png",
+      "./screenshots/theme-dark.png"
+    ]
+  }
+}

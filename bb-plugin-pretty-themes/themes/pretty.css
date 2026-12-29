@@ -1,0 +1,293 @@
+/* Serif for replies: Source Serif 4, a freely licensed face (loaded from Google Fonts). */
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap");
+
+/*
+ * Pretty Light & Dark — a warm bb palette.
+ *
+ * Light: ivory canvas #FAF9F5, parchment sidebar #F5F4ED, slate ink #141413.
+ * Dark:  lifted charcoal canvas #2C2B28, deeper sidebar #252422, off-white ink #F0EEE8.
+ * Accent: coral #D97757 (pressed #C6613F).
+ * Replies render in serif; the UI and your own messages stay sans.
+ */
+
+:root,
+.light {
+  /* ---- Anchors ---- */
+  --canvas: #faf9f5;
+  --ink: #141413;
+
+  /* ---- Surface ramp ---- */
+  --pt-bg-000: #ffffff;
+  --pt-bg-200: #f5f4ed;
+  --pt-bg-300: #f0eee6;
+  --pt-bg-400: #e8e6dc;
+  --pt-text-200: #3d3d3a;
+  --pt-text-400: #73726c;
+  --pt-border-300: rgb(31 30 29 / 0.15);
+  --pt-border-200: rgb(31 30 29 / 0.3);
+  --pt-coral: #d97757;
+  --pt-coral-deep: #c6613f;
+  /* Text-safe coral: ≥4.5:1 on every light surface (5.1:1 on canvas) */
+  --pt-coral-text: #ad4f2c;
+  --pt-coral-text-hover: #9e4526;
+  /* Emphasis: bold and headings at maximum contrast */
+  --pt-strong: #000000;
+
+  /* ---- Surfaces ---- */
+  --background: var(--canvas);
+  --card: var(--pt-bg-000);
+  --card-foreground: var(--ink);
+  --popover: var(--pt-bg-000);
+  --popover-foreground: var(--ink);
+  --secondary: var(--pt-bg-300);
+  --secondary-foreground: var(--ink);
+  --accent: var(--pt-bg-300);
+  --accent-foreground: var(--ink);
+  --muted: var(--pt-bg-300);
+  --border: var(--pt-border-300);
+  --border-hairline: var(--pt-border-300);
+  --border-seam: rgb(31 30 29 / 0.1);
+  --input: var(--pt-border-200);
+  --surface-recessed: var(--pt-bg-200);
+  --surface-raised: var(--pt-bg-000);
+  --surface-scrim: color-mix(in srgb, var(--canvas) 92%, transparent);
+  --state-hover: rgb(31 30 29 / 0.05);
+  --state-active: rgb(31 30 29 / 0.08);
+  --surface-selected: var(--pt-bg-400);
+  --surface-selected-border: transparent;
+
+  /* ---- Sidebar (parchment, neutral selection) ---- */
+  --sidebar: var(--pt-bg-200);
+  --sidebar-foreground: var(--pt-text-200);
+  --sidebar-accent: var(--pt-bg-400);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: rgb(31 30 29 / 0.1);
+
+  /* ---- Accent ---- */
+  --primary: var(--pt-coral-text); /* white on it: 5.3:1 */
+  --primary-foreground: #ffffff;
+  --ring: var(--pt-coral);
+  --sidebar-ring: var(--pt-coral);
+  --file-accent: var(--pt-coral-text);
+  --timeline-accent: var(--pt-coral-text); /* "New" divider, 5.1:1 */
+
+  /* ---- Text tiers ---- */
+  --foreground: var(--ink);
+  /* Gray tiers, contrast on canvas / sidebar: 5.6 / 5.3, 4.8 / 4.6, 5.2 / 4.9 */
+  --muted-foreground: #66655f;
+  --subtle-foreground: #706f69;
+  --readback-foreground: #6b6a64;
+
+  /* ---- Semantic ---- */
+  --destructive: #b53333;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #9b2c2c;
+  --warning: #a16207;
+  --warning-text: #8a5300;
+  --attention: var(--pt-coral);
+  --success: #2e7614;
+  --diff-added: #2e7614;
+  --diff-removed: #b53333;
+  --pr-merged: #7c5cc4;
+
+  /* ---- Shape & depth ---- */
+  --radius: 0.625rem;
+  --shadow-lift: 0 0.25rem 1.25rem rgb(0 0 0 / 0.035);
+
+  /* ---- Type ---- */
+  --font-sans: "Anthropic Sans", "Styrene B", ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Anthropic Serif", "Tiempos Text", "Source Serif 4", ui-serif, Georgia, Cambria,
+    "Times New Roman", serif;
+  --font-mono: "Anthropic Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  --font-terminal: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.dark {
+  /* Lifted charcoal rather than near-black, with brighter text so contrast
+     stays crisp: body text 12.2:1 (the comfortable 11-13:1 band; pure white
+     on black glows and blurs). */
+  --canvas: #2c2b28;
+  --ink: #f0eee8;
+
+  --pt-bg-000: #373633;
+  --pt-bg-200: #252422;
+  --pt-bg-300: #1c1b1a;
+  --pt-bg-400: #42413d;
+  --pt-text-200: #c2c0b6;
+  --pt-text-400: #9c9a92;
+  --pt-coral-text: #ea9578; /* links, file paths, "New" divider: 6.1:1 on canvas, ≥4.7 on every dark surface */
+  --pt-coral-text-hover: #ee9d82;
+  --pt-strong: #fbfaf6; /* bold and headings: brighter than body text */
+  --pt-border-300: rgb(222 220 209 / 0.15);
+  --pt-border-200: rgb(222 220 209 / 0.3);
+
+  --secondary: var(--pt-bg-000);
+  --accent: var(--pt-bg-000);
+  --muted: var(--pt-bg-000);
+  --border-seam: rgb(222 220 209 / 0.1);
+  --surface-recessed: var(--pt-bg-200);
+  --state-hover: rgb(222 220 209 / 0.06);
+  --state-active: rgb(222 220 209 / 0.1);
+  --surface-selected: rgb(222 220 209 / 0.09);
+
+  --sidebar-accent: rgb(222 220 209 / 0.09);
+  --sidebar-border: rgb(222 220 209 / 0.1);
+
+  --primary: var(--pt-coral);
+  --primary-foreground: #141413; /* dark text on coral: 5.9:1 (white was 3.1:1) */
+  --timeline-accent: var(--pt-coral-text);
+
+  /* Gray tiers on canvas: muted 7.5, readback 6.6, subtle 6.3; all ≥4.9 on
+     every surface, including the lightest Customizer dark preset. */
+  --muted-foreground: #bfbcb4;
+  --readback-foreground: #b4b1a9;
+  --subtle-foreground: #b0ada5;
+
+  --destructive: #dd5353;
+  --destructive-text: #f28b8b;
+  --warning: #e0a336;
+  --warning-text: #f0b955;
+  --success: #7fb069;
+  --diff-added: #7fb069;
+  --diff-removed: #e06c6c;
+  --pr-merged: #a78bdb;
+
+  --file-accent: var(--pt-coral-text);
+  --shadow-lift: 0 0.25rem 1.25rem rgb(0 0 0 / 0.25);
+}
+
+/* ================================================================
+   Layout details that tokens alone can't express
+   ================================================================ */
+
+/* ---- Sidebar ---- */
+[data-sidebar="sidebar"] {
+  font-size: 0.875rem;
+}
+.bb-sidebar-selected-row {
+  background-color: var(--sidebar-accent);
+  color: var(--ink);
+}
+
+/* ---- Agent replies: serif, roomy, 16px ---- */
+[data-message-column="assistant"] > :first-child {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.65;
+  font-optical-sizing: auto;
+  color: var(--ink);
+}
+[data-message-column="assistant"] > :first-child :is(p, li, blockquote, td, th) {
+  font-size: inherit;
+  line-height: inherit;
+}
+[data-message-column="assistant"] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--pt-strong);
+}
+/* Bold: pure black in light mode, pure white in dark mode. */
+[data-message-column] :is(strong, b) {
+  color: var(--pt-strong);
+  font-weight: 650;
+}
+[data-message-column="assistant"] :is(code, pre, kbd, samp, .font-mono, .font-mono *) {
+  font-family: var(--font-mono);
+}
+[data-message-column="assistant"] :not(pre) > code {
+  font-size: 0.875em;
+  background-color: var(--pt-bg-300);
+  border: 0.5px solid var(--pt-border-300);
+  border-radius: 0.375rem;
+  padding: 0.1em 0.35em;
+  color: var(--pt-coral-text);
+}
+.dark [data-message-column="assistant"] :not(pre) > code {
+  background-color: var(--pt-bg-200);
+  color: #e8a68c;
+}
+[data-message-column="assistant"] a {
+  color: var(--pt-coral-text);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Your messages: borderless parchment bubble, sans ---- */
+[data-message-column=""] .rounded-xl.bg-surface-recessed {
+  background-color: var(--pt-bg-300);
+  border-color: transparent;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.dark [data-message-column=""] .rounded-xl.bg-surface-recessed {
+  background-color: var(--pt-bg-300);
+}
+
+/* ---- Prompt box: a floating rounded card ---- */
+form[data-promptbox] {
+  background-color: var(--pt-bg-000);
+  border: 0.5px solid var(--pt-border-300);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.035), 0 0 0 0.5px rgb(31 30 29 / 0.04);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+form[data-promptbox]:hover {
+  border-color: var(--pt-border-200);
+}
+form[data-promptbox]:focus-within {
+  border-color: var(--pt-border-200);
+  box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.075);
+}
+.dark form[data-promptbox] {
+  box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.25);
+}
+[data-promptbox-editor-content] .ProseMirror {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem; /* same as your sent bubble, so text doesn't shrink on send */
+  line-height: 1.5;
+}
+[data-promptbox-editor-content] .ProseMirror p.is-editor-empty:first-child::before {
+  color: var(--pt-text-400);
+}
+
+/* Send button: coral rounded square */
+form[data-promptbox] button[data-promptbox-submit-action][type="submit"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 0.5rem;
+}
+form[data-promptbox] button[data-promptbox-submit-action][type="submit"]:hover:not(:disabled) {
+  background-color: var(--pt-coral-text-hover);
+}
+form[data-promptbox] button[data-promptbox-submit-action][type="submit"]:disabled {
+  background-color: color-mix(in srgb, var(--pt-coral) 45%, var(--pt-bg-000));
+  opacity: 1;
+}
+
+/* ---- Selection ---- */
+::selection {
+  background-color: color-mix(in srgb, #d97757 28%, transparent);
+}
+
+/* ---- Dark mode reading comfort ---- */
+
+/* macOS renders light-on-dark text heavier than dark-on-light; grayscale
+   antialiasing brings it back to its true weight, so letters stop blooming. */
+.dark body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+/* Light text on dark reads tighter than it is; open it up slightly. */
+.dark [data-message-column="assistant"] > :first-child {
+  line-height: 1.7;
+  letter-spacing: 0.006em;
+}
+.dark [data-message-column] :is(strong, b) {
+  font-weight: 600;
+}

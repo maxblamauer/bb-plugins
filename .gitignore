@@ -1,0 +1,12 @@
+# Only the plugins and the repo files are tracked.
+/*
+!/.bb/
+!/.gitignore
+!/LICENSE
+!/README.md
+!/bb-plugin-customizer/
+!/bb-plugin-pretty-themes/
+!/bb-plugin-sketch/
+node_modules/
+dist/
+.DS_Store

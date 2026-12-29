@@ -1,0 +1,10 @@
+{
+  "$schema": "https://getbb.app/schemas/plugins.schema.json",
+  "schemaVersion": 1,
+  "name": "maxblamauer-bb-plugins",
+  "plugins": [
+    { "name": "customizer", "source": "./bb-plugin-customizer" },
+    { "name": "pretty-themes", "source": "./bb-plugin-pretty-themes" },
+    { "name": "sketch", "source": "./bb-plugin-sketch" }
+  ]
+}
