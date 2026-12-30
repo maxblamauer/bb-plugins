@@ -69,8 +69,8 @@ the sidebar footer. It opens a panel inside the sidebar with live controls:
 
 The "New" unread divider always uses the theme's accent (`--timeline-accent`).
 
-Everything starts at the theme's own value; "Reset" on a row or "Reset all"
-returns to it. Settings are stored per window in localStorage under
+Everything starts at the theme's own value; "Reset" on a row, or "Reset all settings…"
+at the bottom of the panel (it asks to confirm), returns to it. Settings are stored per window in localStorage under
 `bb-customizer.settings.v2` (v1 settings migrate automatically) and applied
 by a content script as `<style id="bb-customizer-overrides">` layered on top
 of the active bb theme.

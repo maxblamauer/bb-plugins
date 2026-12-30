@@ -301,22 +301,13 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
     <div className="flex max-h-[50svh] min-h-0 flex-col">
       <div className="flex shrink-0 items-center justify-between border-b border-sidebar-border px-3 py-2">
         <h2 className="text-sm font-medium text-foreground">Customize</h2>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={resetSettings}
-            className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-state-hover hover:text-foreground"
-          >
-            Reset all
-          </button>
-          <button
-            type="button"
-            onClick={dismiss}
-            className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-state-hover hover:text-foreground"
-          >
-            Done
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={dismiss}
+          className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-state-hover hover:text-foreground"
+        >
+          Done
+        </button>
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3">
         <Section title="Mode">
@@ -566,7 +557,62 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
             </>
           ) : null}
         </Section>
+
+        <ResetAll />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Kept at the very bottom, away from everyday controls, and asks once
+ * before wiping every setting. The question times out after a few seconds.
+ */
+function ResetAll() {
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!asking) return;
+    const timer = window.setTimeout(() => setAsking(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [asking]);
+  const red = "var(--destructive-text, var(--destructive, #d33))";
+  return (
+    <div className="border-t border-sidebar-border pt-3">
+      {asking ? (
+        <div className="space-y-2" role="alertdialog" aria-label="Reset all settings?">
+          <p className="text-xs text-foreground">Reset every Customizer setting to its default? This can't be undone.</p>
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              autoFocus
+              onClick={() => {
+                resetSettings();
+                setAsking(false);
+              }}
+              className="h-7 flex-1 rounded-md text-xs font-medium text-white hover:opacity-90"
+              style={{ backgroundColor: "var(--destructive, #d33)" }}
+            >
+              Reset everything
+            </button>
+            <button
+              type="button"
+              onClick={() => setAsking(false)}
+              className="h-7 flex-1 rounded-md border border-input text-xs text-foreground hover:bg-state-hover"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAsking(true)}
+          className="h-7 w-full rounded-md border text-xs font-medium hover:bg-state-hover"
+          style={{ color: red, borderColor: `color-mix(in srgb, ${red} 45%, transparent)` }}
+        >
+          Reset all settings…
+        </button>
+      )}
     </div>
   );
 }

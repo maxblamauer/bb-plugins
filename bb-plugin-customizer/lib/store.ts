@@ -706,21 +706,35 @@ export function getColorMode(): ColorMode {
  * toggling the class directly if bb doesn't pick it up.
  */
 export function setColorMode(mode: ColorMode) {
+  const announce = (oldValue: string | null) =>
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: MODE_KEY,
+        oldValue,
+        newValue: mode,
+        storageArea: window.localStorage,
+        url: window.location.href,
+      }),
+    );
+  const wantDark = () =>
+    mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const applyClass = () => document.documentElement.classList.toggle("dark", wantDark());
+
   const previous = window.localStorage.getItem(MODE_KEY);
   window.localStorage.setItem(MODE_KEY, mode);
-  window.dispatchEvent(
-    new StorageEvent("storage", {
-      key: MODE_KEY,
-      oldValue: previous,
-      newValue: mode,
-      storageArea: window.localStorage,
-      url: window.location.href,
-    }),
-  );
-  const wantDark =
-    mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  window.setTimeout(() => {
-    const root = document.documentElement;
-    if (root.classList.contains("dark") !== wantDark) root.classList.toggle("dark", wantDark);
-  }, 60);
+  announce(previous);
+  // Switch at once (as bb's own theme preview does) rather than waiting for bb.
+  applyClass();
+
+  // bb sometimes misses the first notice and puts the old mode back, which
+  // made a second click necessary. Check twice more and repeat the notice
+  // (a second click, in effect) until the page settles on the chosen mode.
+  for (const delay of [150, 500]) {
+    window.setTimeout(() => {
+      if (window.localStorage.getItem(MODE_KEY) !== mode) return; // changed again since
+      if (document.documentElement.classList.contains("dark") === wantDark()) return;
+      announce(previous);
+      applyClass();
+    }, delay);
+  }
 }
