@@ -12,23 +12,44 @@ function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/** A titled group of related settings, drawn as a soft card. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-1.5">
-      <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground">{title}</h3>
+    <section className="space-y-3 rounded-lg border border-sidebar-border bg-background/40 p-2.5">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
       {children}
-      {hint ? <p className="text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
     </section>
   );
 }
 
-function Segmented<T extends string>(props: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+/** One setting: its name (and current value) on top, the control, then a short hint. */
+function Row({ label, value, hint, children }: { label: string; value?: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs font-medium text-foreground">{label}</span>
+        {value ? <span className="truncate text-[11px] text-muted-foreground">{value}</span> : null}
+      </div>
+      {children}
+      {hint ? <p className="text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
+    </div>
+  );
+}
+
+function Segmented<T extends string>(props: {
+  label: string;
+  value: T;
+  options: { id: T; label: string }[];
+  onChange: (v: T) => void;
+  /** Buttons per line; more options wrap onto a second line. */
+  columns?: number;
+}) {
   return (
     <div
       role="radiogroup"
       aria-label={props.label}
       className="grid gap-0.5 rounded-lg bg-muted p-0.5"
-      style={{ gridTemplateColumns: `repeat(${props.options.length}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${props.columns ?? props.options.length}, minmax(0, 1fr))` }}
     >
       {props.options.map((o) => (
         <button
@@ -48,6 +69,11 @@ function Segmented<T extends string>(props: { label: string; value: T; options: 
     </div>
   );
 }
+
+const onOff = [
+  { id: "on" as const, label: "On" },
+  { id: "off" as const, label: "Off" },
+];
 
 export function SketchPanel({ dismiss }: { dismiss(): void }) {
   const s = useSketchSettings();
@@ -69,7 +95,7 @@ export function SketchPanel({ dismiss }: { dismiss(): void }) {
           Done
         </button>
       </div>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-3">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
         <div className="sk-panel-preview" aria-label="Preview">
           {preview.ok ? <SketchChart key={drawKey(s) + s.paper} chart={preview.chart} seedSource={PREVIEW} animate={s.animation !== "never"} /> : null}
           <div className="sk-data sk-panel-table">
@@ -85,51 +111,68 @@ export function SketchPanel({ dismiss }: { dismiss(): void }) {
           </div>
         </div>
 
-        <Section title="Lines">
-          <Segmented
-            label="Roughness"
-            value={s.roughness}
-            options={[
-              { id: "neat", label: "Neat" },
-              { id: "sketchy", label: "Sketchy" },
-              { id: "messy", label: "Messy" },
-            ]}
-            onChange={set("roughness")}
-          />
-        </Section>
+        <Group title="Drawing">
+          <Row label="Lines" hint="How wobbly the pen strokes are.">
+            <Segmented
+              label="Lines"
+              value={s.roughness}
+              options={[
+                { id: "neat", label: "Neat" },
+                { id: "sketchy", label: "Sketchy" },
+                { id: "messy", label: "Messy" },
+              ]}
+              onChange={set("roughness")}
+            />
+          </Row>
+          <Row label="Font" hint="Titles, labels and table headers.">
+            <Segmented
+              label="Font"
+              value={s.font}
+              options={[
+                { id: "hand", label: "Handwriting" },
+                { id: "reply", label: "Plain" },
+              ]}
+              onChange={set("font")}
+            />
+          </Row>
+          <Row label="Paper" hint={s.paper === "none" ? "Drawings sit straight on the page, without a card." : "The card behind each drawing."}>
+            <Segmented
+              label="Paper"
+              columns={3}
+              value={s.paper}
+              options={[
+                { id: "dots", label: "Dots" },
+                { id: "lines", label: "Lines" },
+                { id: "grid", label: "Grid" },
+                { id: "plain", label: "Plain" },
+                { id: "none", label: "No card" },
+              ]}
+              onChange={set("paper")}
+            />
+          </Row>
+          <Row label="Draw-on animation" hint="Ink drawing itself in when a card appears.">
+            <Segmented
+              label="Draw-on animation"
+              value={s.animation}
+              options={[
+                { id: "first", label: "First time" },
+                { id: "always", label: "Always" },
+                { id: "never", label: "Never" },
+              ]}
+              onChange={set("animation")}
+            />
+          </Row>
+        </Group>
 
-        <Section title="Font">
-          <Segmented
-            label="Font"
-            value={s.font}
-            options={[
-              { id: "hand", label: "Handwriting" },
-              { id: "reply", label: "Plain" },
-            ]}
-            onChange={set("font")}
-          />
-        </Section>
-
-        <Section title="Paper">
-          <Segmented
-            label="Paper"
-            value={s.paper}
-            options={[
-              { id: "dots", label: "Dots" },
-              { id: "lines", label: "Lines" },
-              { id: "grid", label: "Grid" },
-              { id: "plain", label: "Plain" },
-              { id: "none", label: "None" },
-            ]}
-            onChange={set("paper")}
-          />
-          {s.paper === "none" ? <p className="text-[11px] leading-snug text-muted-foreground">Drawings sit straight on the page, without a card.</p> : null}
-        </Section>
-
-        <Section title="Colors" hint="The main color leads every chart and highlights table headers.">
-          <MainColorPicker value={s.color} onChange={set("color")} />
-          <div className="space-y-1 pt-1">
-            <span className="block text-xs text-foreground">Other chart colors</span>
+        <Group title="Colors">
+          <Row
+            label="Main color"
+            value={MAIN_COLORS.find((c) => c.id === s.color)?.label}
+            hint="Leads every chart, marks “now” and “our pick”, and highlights table headers."
+          >
+            <MainColorPicker value={s.color} onChange={set("color")} />
+          </Row>
+          <Row label="Other chart colors" hint={s.ink === "shades" ? "Lighter and darker versions of the main color." : s.ink === "bright" ? "A punchier set of colors." : "A soft mix of colors."}>
             <Segmented
               label="Other chart colors"
               value={s.ink}
@@ -140,38 +183,48 @@ export function SketchPanel({ dismiss }: { dismiss(): void }) {
               ]}
               onChange={set("ink")}
             />
-          </div>
-        </Section>
+          </Row>
+        </Group>
 
-        <Section title="Draw-on animation">
-          <Segmented
-            label="Draw-on animation"
-            value={s.animation}
-            options={[
-              { id: "first", label: "First time" },
-              { id: "always", label: "Always" },
-              { id: "never", label: "Never" },
-            ]}
-            onChange={set("animation")}
-          />
-        </Section>
-
-        <Section title="Tables in replies">
-          <Segmented<"on" | "off">
-            label="Pen-and-paper tables"
-            value={s.tables ? "on" : "off"}
-            options={[
-              { id: "on", label: "Pen and paper" },
-              { id: "off", label: "bb default" },
-            ]}
-            onChange={(v) => set("tables")(v === "on")}
-          />
+        <Group title="Tables">
+          <Row label="Style">
+            <Segmented<"on" | "off">
+              label="Table style"
+              value={s.tables ? "on" : "off"}
+              options={[
+                { id: "on", label: "Pen and paper" },
+                { id: "off", label: "bb default" },
+              ]}
+              onChange={(v) => set("tables")(v === "on")}
+            />
+          </Row>
+          <Row
+            label="Width"
+            hint={
+              s.tableWidth === "column"
+                ? "As wide as the text around them; long cells wrap."
+                : s.tableWidth === "full"
+                  ? "Every table spans the whole wide area."
+                  : "Grows past the text when the content needs room."
+            }
+          >
+            <Segmented
+              label="Table width"
+              value={s.tableWidth}
+              options={[
+                { id: "column", label: "Text column" },
+                { id: "wide", label: "Wide" },
+                { id: "full", label: "Full" },
+              ]}
+              onChange={set("tableWidth")}
+            />
+          </Row>
           {s.tables ? (
-            <div className="space-y-2.5 pt-1">
-              <div className="space-y-1">
-                <span className="block text-xs text-foreground">Header highlighter</span>
+            <>
+              <Row label="Header highlight" hint="Drawn in the main color.">
                 <Segmented
-                  label="Header highlighter"
+                  label="Header highlight"
+                  columns={2}
                   value={s.highlightShape}
                   options={[
                     { id: "none", label: "None" },
@@ -181,12 +234,11 @@ export function SketchPanel({ dismiss }: { dismiss(): void }) {
                   ]}
                   onChange={set("highlightShape")}
                 />
-              </div>
+              </Row>
               {s.highlightShape !== "none" ? (
-                <div className="space-y-1">
-                  <span className="block text-xs text-foreground">Strength</span>
+                <Row label="Highlight strength">
                   <Segmented
-                    label="Highlighter strength"
+                    label="Highlight strength"
                     value={s.highlightStrength}
                     options={[
                       { id: "light", label: "Light" },
@@ -195,39 +247,32 @@ export function SketchPanel({ dismiss }: { dismiss(): void }) {
                     ]}
                     onChange={set("highlightStrength")}
                   />
-                </div>
+                </Row>
               ) : null}
-              <div className="space-y-1">
-                <span className="block text-xs text-foreground">Tint the row under the pointer</span>
-                <Segmented<"on" | "off">
-                  label="Row hover tint"
-                  value={s.rowHover ? "on" : "off"}
-                  options={[
-                    { id: "on", label: "On" },
-                    { id: "off", label: "Off" },
-                  ]}
-                  onChange={(v) => set("rowHover")(v === "on")}
-                />
-              </div>
-            </div>
-          ) : null}
-        </Section>
+              <Row label="Row hover tint" hint="Tints the row under the pointer.">
+                <Segmented<"on" | "off"> label="Row hover tint" value={s.rowHover ? "on" : "off"} options={onOff} onChange={(v) => set("rowHover")(v === "on")} />
+              </Row>
+            </>
+          ) : (
+            <p className="text-[11px] leading-snug text-muted-foreground">Switch to Pen and paper for header highlights and row tints.</p>
+          )}
+        </Group>
 
-        <Section title="Mermaid diagrams">
-          <Segmented
-            label="Mermaid look"
-            value={s.mermaid}
-            options={[
-              { id: "hand", label: "Hand-drawn" },
-              { id: "clean", label: "Clean" },
-            ]}
-            onChange={set("mermaid")}
-          />
-        </Section>
+        <Group title="Diagrams">
+          <Row label="Mermaid look" hint="Sequence, Gantt, class and other Mermaid diagrams.">
+            <Segmented
+              label="Mermaid look"
+              value={s.mermaid}
+              options={[
+                { id: "hand", label: "Hand-drawn" },
+                { id: "clean", label: "Clean" },
+              ]}
+              onChange={set("mermaid")}
+            />
+          </Row>
+        </Group>
 
-        <p className="text-[11px] leading-snug text-muted-foreground">
-          Changes apply to every Sketch card right away, in all bb windows.
-        </p>
+        <p className="text-[11px] leading-snug text-muted-foreground">Changes apply to every Sketch card right away, in all bb windows.</p>
 
         <ResetAll />
       </div>

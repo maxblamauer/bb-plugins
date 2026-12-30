@@ -12,6 +12,8 @@ export type Ink = "mixed" | "shades" | "bright";
 export type Animation = "first" | "always" | "never";
 export type MermaidLook = "hand" | "clean";
 export type HighlightShape = "none" | "underline" | "swipe" | "full";
+/** How wide reply tables are: the text column, bb's default (grows past the column to fit), or the full wide area. */
+export type TableWidth = "column" | "wide" | "full";
 export type HighlightStrength = "light" | "medium" | "strong";
 
 export interface SketchSettings {
@@ -22,6 +24,7 @@ export interface SketchSettings {
   ink: Ink;
   animation: Animation;
   tables: boolean;
+  tableWidth: TableWidth;
   /** Table header highlighter (in the main color): shape and strength. */
   highlightShape: HighlightShape;
   highlightStrength: HighlightStrength;
@@ -38,6 +41,7 @@ export const DEFAULTS: SketchSettings = {
   ink: "mixed",
   animation: "first",
   tables: true,
+  tableWidth: "wide",
   highlightShape: "swipe",
   highlightStrength: "medium",
   rowHover: true,
@@ -69,6 +73,7 @@ function load(): SketchSettings {
       ink,
       animation: oneOf(raw.animation, ["first", "always", "never"] as const, DEFAULTS.animation),
       tables: typeof raw.tables === "boolean" ? raw.tables : DEFAULTS.tables,
+      tableWidth: oneOf(raw.tableWidth, ["column", "wide", "full"] as const, DEFAULTS.tableWidth),
       highlightShape: raw.highlight === "none" ? "none" : oneOf(raw.highlightShape, ["none", "underline", "swipe", "full"] as const, DEFAULTS.highlightShape),
       highlightStrength: oneOf(raw.highlightStrength, ["light", "medium", "strong"] as const, DEFAULTS.highlightStrength),
       rowHover: typeof raw.rowHover === "boolean" ? raw.rowHover : DEFAULTS.rowHover,
@@ -219,6 +224,19 @@ export function settingsCss(s: SketchSettings): string {
     case "none":
       rules.push(`.sk-card { background: none !important; border-color: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }`);
       break;
+  }
+
+  // bb wraps each reply table in a "wide block" that may grow past the text
+  // column. Sketch cards never sit in one with a table, but skip them anyway.
+  const wide = `[data-wide-block]:has(table):not(:has(.sk-card))`;
+  if (s.tableWidth === "column") {
+    rules.push(
+      `${wide} { width: 100% !important; margin-inline-start: 0 !important; margin-inline-end: 0 !important; }`,
+      `${wide} > div { width: 100% !important; min-width: 0 !important; margin-inline-start: 0 !important; }`,
+      `${wide} table { width: 100% !important; }`,
+    );
+  } else if (s.tableWidth === "full") {
+    rules.push(`${wide} > div { width: 100% !important; }`, `${wide} table { width: 100% !important; }`);
   }
 
   if (s.animation === "never") {

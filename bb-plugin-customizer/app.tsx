@@ -48,12 +48,27 @@ const px = (v: number) => `${v}px`;
 
 // ------------------------------------------------------------ controls
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** A titled group of related settings, drawn as a soft card. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2.5">
-      <h3 className="text-[11px] font-medium tracking-wide text-muted-foreground">{title}</h3>
+    <section className="space-y-3 rounded-lg border border-sidebar-border bg-background/40 p-2.5">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
       {children}
     </section>
+  );
+}
+
+/** One setting: its name (and current value) on top, the control, then a short hint. */
+function Row({ label, value, hint, children }: { label: string; value?: ReactNode; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs font-medium text-foreground">{label}</span>
+        {value ? <span className="truncate text-[11px] text-muted-foreground">{value}</span> : null}
+      </div>
+      {children}
+      {hint ? <p className="text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
+    </div>
   );
 }
 
@@ -114,13 +129,14 @@ function SliderRow(props: {
   step: number;
   format: (value: number) => string;
   onChange: (value: number | null) => void;
+  hint?: ReactNode;
 }) {
   const shown = props.value ?? props.baseline;
   const id = `bb-customizer-${props.label.replace(/\W+/g, "-").toLowerCase()}`;
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <label htmlFor={id} className="text-foreground">
+        <label htmlFor={id} className="font-medium text-foreground">
           {props.label}
         </label>
         <span className="flex items-center gap-1 tabular-nums text-muted-foreground">
@@ -138,6 +154,7 @@ function SliderRow(props: {
         onChange={(event) => props.onChange(Number(event.currentTarget.value))}
         className={cn("h-4 w-full cursor-pointer accent-primary", props.value === null && "opacity-60")}
       />
+      {props.hint ? <p className="text-[11px] leading-snug text-muted-foreground">{props.hint}</p> : null}
     </div>
   );
 }
@@ -231,7 +248,7 @@ function ReadingPicker(props: {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-foreground">{props.mode === "light" ? "Light mode" : "Dark mode"}</span>
+        <span className="font-medium text-foreground">{props.mode === "light" ? "Light mode background" : "Dark mode background"}</span>
         <span className="text-muted-foreground">{selected ? selected.label : "Theme"}</span>
       </div>
       <div role="radiogroup" aria-label={`Reading background, ${props.mode} mode`} className="grid grid-cols-7 gap-1">
@@ -309,29 +326,17 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
           Done
         </button>
       </div>
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3">
-        <Section title="Mode">
-          <ModeSwitch />
-          <div className="space-y-1">
-            <span className="block text-xs text-foreground">Focus mode</span>
-            <Segmented<"on" | "off">
-              label="Focus mode"
-              value={s.focusMode ? "on" : "off"}
-              options={[
-                { id: "off", label: "Off" },
-                { id: "on", label: "On" },
-              ]}
-              onChange={(v) => set("focusMode")(v === "on")}
-            />
-            <p className="text-[11px] leading-snug text-muted-foreground">Hides the sidebar and everything around the conversation. ⇧⌘F toggles it; Esc leaves.</p>
-          </div>
-        </Section>
-
-        <Section title="Reading background">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
+        <Group title="Appearance">
+          <Row label="Color mode">
+            <ModeSwitch />
+          </Row>
           <ReadingPicker mode="light" presets={READING_PRESETS.light} value={s.readingLight} onChange={set("readingLight")} />
           <ReadingPicker mode="dark" presets={READING_PRESETS.dark} value={s.readingDark} onChange={set("readingDark")} />
-          <div className="space-y-1">
-            <span className="block text-xs text-foreground">Page edges</span>
+          <Row
+            label="Page edges"
+            hint={s.pageStyle === "card" ? "The conversation sits on a raised card." : s.pageStyle === "flat" ? "A plain page with straight edges, no fade or shadow." : "The page fades softly into the background at its edges."}
+          >
             <Segmented<PageStyle>
               label="Page edges"
               value={s.pageStyle}
@@ -342,9 +347,9 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
               ]}
               onChange={set("pageStyle")}
             />
-          </div>
+          </Row>
           <SliderRow
-            label="Page"
+            label="Page opacity"
             value={s.pageOpacity}
             baseline={BASELINES.pageOpacity}
             min={0}
@@ -352,17 +357,15 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
             step={5}
             format={(v) => (v === 0 ? "Hidden" : v === 100 ? "Solid" : `${v}%`)}
             onChange={set("pageOpacity")}
+            hint="Lower lets the background show through the page."
           />
-          <p className="-mt-1 text-[11px] leading-snug text-muted-foreground">How strongly the page behind the conversation shows. Lower lets the background through for a softer, see-through look.</p>
-        </Section>
+        </Group>
 
-        <Section title="Text">
-          <div className="space-y-1">
-            <label htmlFor="bb-customizer-reply-font" className="block text-xs text-foreground">
-              Reply font
-            </label>
+        <Group title="Text">
+          <Row label="Reply font">
             <Select
               id="bb-customizer-reply-font"
+              label="Reply font"
               value={s.replyFont ?? ""}
               onChange={(value) => set("replyFont")(value === "" ? null : value)}
             >
@@ -373,11 +376,31 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
                 </option>
               ))}
             </Select>
-          </div>
+          </Row>
           <SliderRow label="Reply size" value={s.replySize} baseline={BASELINES.replySize} min={12} max={22} step={0.5} format={px} onChange={set("replySize")} />
-          <SliderRow label="Overall scale" value={s.uiScale} baseline={BASELINES.uiScale} min={70} max={130} step={5} format={(v) => `${v}%`} onChange={set("uiScale")} />
-          <div className="space-y-1">
-            <span className="block text-xs text-foreground">Density</span>
+          <SliderRow
+            label="Overall scale"
+            value={s.uiScale}
+            baseline={BASELINES.uiScale}
+            min={70}
+            max={130}
+            step={5}
+            format={(v) => `${v}%`}
+            onChange={set("uiScale")}
+            hint="Scales all of bb, sidebar included."
+          />
+          <Row
+            label="Density"
+            hint={
+              s.density === "relaxed"
+                ? "Taller lines and more room between paragraphs and messages."
+                : s.density === "compact"
+                  ? "Tighter lines and spacing; same text size."
+                  : s.density === "dense"
+                    ? "Fits the most on screen; same text size."
+                    : "The theme's own spacing."
+            }
+          >
             <Segmented<Density>
               label="Density"
               value={s.density}
@@ -389,23 +412,16 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
               ]}
               onChange={set("density")}
             />
-            <p className="text-[11px] leading-snug text-muted-foreground">
-              {s.density === "relaxed"
-                ? "Taller lines and more room between paragraphs and messages."
-                : s.density === "compact"
-                  ? "Tighter lines and spacing; same text size."
-                  : s.density === "dense"
-                    ? "Fits the most on screen; same text size."
-                    : "The theme's own spacing."}
-            </p>
-          </div>
-        </Section>
+          </Row>
+        </Group>
 
-        <Section title="Code colors">
-          <CodeColorsPicker dark={dark} />
-        </Section>
+        <Group title="Code">
+          <Row label="Code block colors">
+            <CodeColorsPicker dark={dark} />
+          </Row>
+        </Group>
 
-        <Section title="Layout">
+        <Group title="Layout">
           <SliderRow
             label="Conversation width"
             value={s.conversationWidth}
@@ -415,18 +431,38 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
             step={20}
             format={(v) => (v === 0 ? "Full" : px(v))}
             onChange={(v) => set("conversationWidth")(v !== null && v > 0 && v < 480 ? 480 : v)}
+            hint="Slide all the way left for full width."
           />
+          <Row label="Focus mode" value="⇧⌘F" hint="Hides the sidebar and everything around the conversation. Esc leaves.">
+            <Segmented<"on" | "off">
+              label="Focus mode"
+              value={s.focusMode ? "on" : "off"}
+              options={[
+                { id: "off", label: "Off" },
+                { id: "on", label: "On" },
+              ]}
+              onChange={(v) => set("focusMode")(v === "on")}
+            />
+          </Row>
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Jump list: the dots at the conversation's right edge mark each message you sent. Hover for the list; ⌥⌘↑ / ⌥⌘↓ steps between them. Switch back to bb's outline in Settings → Appearance → Thread outline.
+            <span className="font-medium text-foreground">Jump list:</span> the dots at the conversation's right edge mark each message you sent. Hover for the list; ⌥⌘↑ / ⌥⌘↓ steps between them. Switch back to bb's outline in Settings → Appearance → Thread outline.
           </p>
-        </Section>
+        </Group>
 
-        <Section title="Message box">
-          <SliderRow label="Text size" value={s.messageSize} baseline={BASELINES.messageSize} min={12} max={20} step={0.5} format={px} onChange={set("messageSize")} />
-          <p className="-mt-1 text-[11px] leading-snug text-muted-foreground">Same size while typing and after sending.</p>
+        <Group title="Message box">
+          <SliderRow
+            label="Text size"
+            value={s.messageSize}
+            baseline={BASELINES.messageSize}
+            min={12}
+            max={20}
+            step={0.5}
+            format={px}
+            onChange={set("messageSize")}
+            hint="Same size while typing and after sending."
+          />
           <SliderRow label="Height" value={s.composerHeight} baseline={BASELINES.composerHeight} min={40} max={240} step={4} format={px} onChange={set("composerHeight")} />
-          <div className="space-y-1">
-            <span className="block text-xs text-foreground">AI usage</span>
+          <Row label="AI usage" hint="Session use next to your folder; hover or click for weekly limits and reset times.">
             <Segmented<"show" | "hide">
               label="AI usage beside the message box"
               value={s.showUsage ? "show" : "hide"}
@@ -436,10 +472,8 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
               ]}
               onChange={(v) => set("showUsage")(v === "show")}
             />
-            <p className="text-[11px] leading-snug text-muted-foreground">Session use next to your folder under the message box; hover or click it for weekly limits and reset times.</p>
-          </div>
-          <div className="space-y-1">
-            <span className="block text-xs text-foreground">Thread timer</span>
+          </Row>
+          <Row label="Thread timer" hint="Counts up while the agent works, then shows how long the last turn took.">
             <Segmented<"show" | "hide">
               label="Thread timer beside the message box"
               value={s.showTimer ? "show" : "hide"}
@@ -449,87 +483,91 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
               ]}
               onChange={(v) => set("showTimer")(v === "show")}
             />
-            <p className="text-[11px] leading-snug text-muted-foreground">Counts up while the agent works, then shows how long the last turn took.</p>
-          </div>
-        </Section>
+          </Row>
+        </Group>
 
-        <Section title="“New” divider">
-          <div className="space-y-1.5">
-            <Segmented<DividerRunner>
-              label="New divider animation"
-              value={s.newRunner}
-              options={[
-                { id: "dog", label: "🐕 Stevie" },
-                { id: "cat", label: "🐈 Cat" },
-                { id: "space", label: "🚀 Space" },
-                { id: "off", label: "Plain" },
-              ]}
-              onChange={set("newRunner")}
-            />
-            <DividerPreview runner={s.newRunner} />
-            <p className="text-[11px] leading-snug text-muted-foreground">
-              {s.newRunner === "off"
+        <Group title="Companions">
+          <Row
+            label="“New” divider"
+            hint={
+              s.newRunner === "off"
                 ? "A plain line in the theme color."
                 : s.newRunner === "dog"
                   ? "Stevie chases a red frisbee across a strip of grass, then keeps it."
                   : s.newRunner === "space"
                     ? "A rocket streaks along a glowing orbit and parks by a planet."
-                    : "Chases a ball of yarn along a fence and pounces on it."}
-            </p>
-          </div>
-        </Section>
-
-        <Section title="Desk pet">
-          <div role="radiogroup" aria-label="Desk pet" className="grid grid-cols-4 gap-1">
-            {(["cat", "dog", "bunny", "off"] as DeskPet[]).map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                role="radio"
-                aria-checked={s.pet === kind}
-                onClick={() => set("pet")(kind)}
-                className={cn(
-                  "flex h-12 flex-col items-center justify-center gap-0.5 rounded-md border text-[11px] transition-shadow",
-                  s.pet === kind ? "border-primary text-foreground ring-1 ring-primary" : "border-border text-muted-foreground hover:border-input",
-                )}
-              >
-                {kind === "off" ? <span className="h-5 leading-5">—</span> : <PetPortrait kind={kind} />}
-                {kind === "off" ? "None" : kind === "dog" ? "Stevie" : kind[0]!.toUpperCase() + kind.slice(1)}
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] leading-snug text-muted-foreground">
-            Lives above these icons. Naps when nothing is running, paces while threads work, sits up with “!” when one needs you (click it to go there), and hops when one finishes.
-          </p>
-        </Section>
-
-        <Section title="Chime when a thread finishes">
-          <div className="flex items-center gap-1.5">
-            <Select
-              label="Chime sound"
-              value={s.chime ?? ""}
-              onChange={(value) => {
-                const next = value === "" ? null : value;
-                set("chime")(next);
-                if (next) playChime(next, s.chimeVolume / 100);
-              }}
-            >
-              <option value="">Off</option>
-              {CHIMES.map((chime) => (
-                <option key={chime.id} value={chime.id}>
-                  {chime.label}
-                </option>
+                    : "Chases a ball of yarn along a fence and pounces on it."
+            }
+          >
+            <div className="space-y-1.5">
+              <Segmented<DividerRunner>
+                label="New divider animation"
+                value={s.newRunner}
+                options={[
+                  { id: "dog", label: "🐕 Stevie" },
+                  { id: "cat", label: "🐈 Cat" },
+                  { id: "space", label: "🚀 Space" },
+                  { id: "off", label: "Plain" },
+                ]}
+                onChange={set("newRunner")}
+              />
+              <DividerPreview runner={s.newRunner} />
+            </div>
+          </Row>
+          <Row
+            label="Desk pet"
+            hint="Lives above these icons. Naps when nothing runs, paces while threads work, sits up with “!” when one needs you (click it to go there), and hops when one finishes."
+          >
+            <div role="radiogroup" aria-label="Desk pet" className="grid grid-cols-4 gap-1">
+              {(["cat", "dog", "bunny", "off"] as DeskPet[]).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  role="radio"
+                  aria-checked={s.pet === kind}
+                  onClick={() => set("pet")(kind)}
+                  className={cn(
+                    "flex h-12 flex-col items-center justify-center gap-0.5 rounded-md border text-[11px] transition-shadow",
+                    s.pet === kind ? "border-primary text-foreground ring-1 ring-primary" : "border-border text-muted-foreground hover:border-input",
+                  )}
+                >
+                  {kind === "off" ? <span className="h-5 leading-5">—</span> : <PetPortrait kind={kind} />}
+                  {kind === "off" ? "None" : kind === "dog" ? "Stevie" : kind[0]!.toUpperCase() + kind.slice(1)}
+                </button>
               ))}
-            </Select>
-            <button
-              type="button"
-              disabled={s.chime === null}
-              onClick={() => s.chime && playChime(s.chime, s.chimeVolume / 100)}
-              className="h-7 shrink-0 rounded-md border border-input px-2 text-xs text-foreground hover:bg-state-hover disabled:opacity-40"
-            >
-              Play
-            </button>
-          </div>
+            </div>
+          </Row>
+        </Group>
+
+        <Group title="Sound">
+          <Row label="Chime when a thread finishes">
+            <div className="flex items-center gap-1.5">
+              <Select
+                label="Chime sound"
+                value={s.chime ?? ""}
+                onChange={(value) => {
+                  const next = value === "" ? null : value;
+                  set("chime")(next);
+                  if (next) playChime(next, s.chimeVolume / 100);
+                }}
+              >
+                <option value="">Off</option>
+                {CHIMES.map((chime) => (
+                  <option key={chime.id} value={chime.id}>
+                    {chime.label}
+                  </option>
+                ))}
+              </Select>
+              <button
+                type="button"
+                disabled={s.chime === null}
+                onClick={() => s.chime && playChime(s.chime, s.chimeVolume / 100)}
+                className="h-7 shrink-0 rounded-md border border-input px-2 text-xs text-foreground hover:bg-state-hover disabled:opacity-40"
+              >
+                Play
+              </button>
+            </div>
+          </Row>
           {s.chime !== null ? (
             <>
               <SliderRow
@@ -542,8 +580,7 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
                 format={(v) => `${v}%`}
                 onChange={(v) => set("chimeVolume")(v ?? 60)}
               />
-              <div className="space-y-1">
-                <span className="block text-xs text-foreground">Play</span>
+              <Row label="When to play" hint={s.chimeWhen === "background" ? "Only when bb isn't the window you're looking at." : "Every time a thread finishes."}>
                 <Segmented<ChimeWhen>
                   label="When to play"
                   value={s.chimeWhen}
@@ -553,10 +590,12 @@ function CustomizerPanel({ dismiss }: { dismiss(): void }) {
                   ]}
                   onChange={set("chimeWhen")}
                 />
-              </div>
+              </Row>
             </>
-          ) : null}
-        </Section>
+          ) : (
+            <p className="text-[11px] leading-snug text-muted-foreground">Pick a sound to set its volume and when it plays.</p>
+          )}
+        </Group>
 
         <ResetAll />
       </div>
