@@ -1,6 +1,6 @@
 ---
 name: sketch-blocks
-description: Draws hand-drawn checklists (```todo), timelines (```timeline), flow diagrams (```flow) and side-by-side comparisons (```compare) in replies. Use for a plan or list of steps the user will tick off, a roadmap or history, a process or architecture diagram, or choosing between 2–4 options.
+description: Draws hand-drawn checklists (```todo), timelines (```timeline), flow diagrams (```flow) and side-by-side comparisons (```compare) in replies, plus ```mermaid diagrams in the same hand-drawn style. Use for a plan or list of steps the user will tick off, a roadmap or history, a process or architecture diagram, choosing between 2–4 options, or a sequence, Gantt, class, ER, state or other diagram that ```flow can't express.
 ---
 
 # Sketch blocks
@@ -89,3 +89,23 @@ Setup: none
 - compare: `{"title", "options": [{"name", "subtitle", "facts": {"k": "v"}, "pros": [], "cons": [], "verdict", "best": true}]}`
 
 For charts of numbers use ```chart (the sketch-charts skill).
+
+## Anything else: ```mermaid
+
+For diagram types the blocks above don't cover (sequence diagrams, Gantt
+charts, class, ER and state diagrams, mindmaps, git graphs and more), write
+standard Mermaid. It is drawn with Mermaid's hand-drawn look to match.
+Prefer ```flow for a simple process; use Mermaid when you need its syntax.
+
+````
+```mermaid
+sequenceDiagram
+  participant U as You
+  participant A as API
+  U->>A: POST /login
+  A-->>U: 200 + token
+```
+````
+
+Put labels with brackets or HTML-like text in quotes (`A["Step (1)"]`).
+Clicks, links and scripts are ignored: diagrams are shown as images.

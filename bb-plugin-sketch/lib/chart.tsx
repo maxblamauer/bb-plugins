@@ -8,13 +8,37 @@ import type { ReactNode } from "react";
 import rough from "roughjs";
 import type { Options } from "roughjs/bin/core";
 import type { Chart } from "./spec";
+import { ROUGHNESS, getSettings, palette } from "./settings";
 
-export const gen = rough.generator();
+const base = rough.generator();
 
-export const PALETTE = {
-  light: ["#d97757", "#4f86e0", "#4c9a5e", "#d99a2b", "#8f6fd0", "#2f9c97", "#cc5f8c", "#7a8691"],
-  dark: ["#ec9a7c", "#7fa8f0", "#7cc48b", "#f0bb5a", "#b49cf0", "#5cc6c0", "#ea8ab1", "#a9b4be"],
-};
+/**
+ * rough.js generator that applies the Roughness setting: every shape method
+ * takes its options last, so scale `roughness` and `bowing` there.
+ */
+export const gen: typeof base = new Proxy(base, {
+  get(target, prop, receiver) {
+    const value = Reflect.get(target, prop, receiver);
+    if (typeof value !== "function" || prop === "toPaths" || prop === "opsToPath") {
+      return typeof value === "function" ? value.bind(target) : value;
+    }
+    return (...args: unknown[]) => {
+      const factor = ROUGHNESS[getSettings().roughness];
+      const last = args[args.length - 1];
+      if (factor !== 1 && last && typeof last === "object" && !Array.isArray(last)) {
+        const o = last as Options;
+        args[args.length - 1] = { ...o, roughness: (o.roughness ?? 1) * factor, bowing: (o.bowing ?? 1) * factor };
+      }
+      return (value as (...a: unknown[]) => unknown).apply(target, args);
+    };
+  },
+});
+
+/** Series colors for the current Ink setting. */
+export function seriesColors(dark: boolean): string[] {
+  const { color, ink } = getSettings();
+  return palette(color, ink, dark);
+}
 
 const INK = "var(--sk-ink)";
 const W = 640;
@@ -539,7 +563,7 @@ function DataTable({ chart }: { chart: Chart }) {
 export function SketchChart({ chart, seedSource, animate }: { chart: Chart; seedSource: string; animate: boolean }) {
   const dark = useIsDark();
   const [showData, setShowData] = useState(false);
-  const colors = chart.colors?.length ? chart.colors : PALETTE[dark ? "dark" : "light"];
+  const colors = chart.colors?.length ? chart.colors : seriesColors(dark);
   const ctx = useMemo<Ctx>(() => ({ chart, colors, seed: hash(seedSource), fmt: formatter(chart) }), [chart, colors, seedSource]);
   const legend = chart.series.length > 1 && chart.type !== "pie" && chart.type !== "donut";
 

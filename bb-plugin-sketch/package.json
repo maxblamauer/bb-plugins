@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-sketch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "keywords": [
     "bb-plugin",
@@ -11,7 +11,8 @@
     "checklist",
     "tables",
     "hand-drawn",
-    "markdown"
+    "markdown",
+    "mermaid"
   ],
   "repository": {
     "type": "git",
@@ -25,7 +26,7 @@
   },
   "bb": {
     "name": "Sketch",
-    "description": "Draw charts, checklists, timelines, flow diagrams and comparisons in replies as hand-drawn cards, and give tables a pen-and-paper look.",
+    "description": "Draw charts, checklists, timelines, flow diagrams, comparisons and Mermaid diagrams in replies as hand-drawn cards, and give tables a pen-and-paper look.",
     "branding": {
       "icon": "ChartColumn"
     },
@@ -36,13 +37,15 @@
     ]
   },
   "dependencies": {
+    "@mermaid-js/plugin-hand-drawn": "13.0.0",
+    "mermaid": "13.0.0",
     "roughjs": "^4.6.6"
   },
   "devDependencies": {
+    "@fontsource/kalam": "^5.2.5",
     "@get-bb/plugin-sdk": "0.6.255",
     "@types/react": "^19.0.0",
-    "typescript": "^5.7.0",
-    "@fontsource/kalam": "^5.2.5"
+    "typescript": "^5.7.0"
   },
   "bbMarketplace": {
     "category": "thread-content",

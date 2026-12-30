@@ -2,7 +2,8 @@
 // look as the charts: dotted paper, Kalam, rough ink with soft tints.
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Ink, PALETTE, gen, hash, useIsDark } from "./chart";
+import { Ink, gen, hash, seriesColors, useIsDark } from "./chart";
+import { meaningColors } from "./settings";
 import type { Compare, EventState, Flow, NodeShape, Timeline, Todo } from "./blocks-spec";
 
 type Drawable = ReturnType<typeof gen.rectangle>;
@@ -31,7 +32,7 @@ function Glyph({ w, h, shapes, className }: { w: number; h: number; shapes: Draw
 }
 
 function useColors(): string[] {
-  return PALETTE[useIsDark() ? "dark" : "light"];
+  return seriesColors(useIsDark());
 }
 
 // ------------------------------------------------------------ todo
@@ -61,7 +62,7 @@ export function TodoBlock({ todo, storageKey, seedSource, animate }: { todo: Tod
   };
   const done = todo.items.filter((_, i) => isDone(i)).length;
   const total = todo.items.length;
-  const green = colors[2]!;
+  const green = meaningColors(useIsDark()).good;
   const barW = 120;
   const fillW = Math.max(0, (barW - 4) * (done / total));
 
@@ -501,8 +502,7 @@ export function CompareBlock({ compare, seedSource, animate }: { compare: Compar
   const colors = useColors();
   const seed = hash(seedSource);
   const accent = colors[0]!;
-  const good = colors[2]!;
-  const bad = colors[6]!;
+  const { good, bad } = meaningColors(useIsDark());
   return (
     <Card kind="compare" title={compare.title} animate={animate}>
       <div className="sk-compare-grid" style={{ ["--cols" as string]: compare.options.length }}>

@@ -1,8 +1,10 @@
 // Global stylesheet: the handwriting font, chart cards, and the hand-drawn
 // look for Markdown tables in replies.
 import { KALAM_FACES } from "./font";
+import { mainColor, type SketchSettings } from "./settings";
 
-const HAND = `'Sketch Kalam', 'Noteworthy', 'Chalkboard SE', 'Segoe Print', cursive`;
+// --sk-hand is set by the Sketch settings ("Your reply font").
+const HAND = `var(--sk-hand, 'Sketch Kalam', 'Noteworthy', 'Chalkboard SE', 'Segoe Print', cursive)`;
 
 const svg = (body: string, viewBox: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${viewBox}' preserveAspectRatio='none'>${body}</svg>`)}")`;
@@ -20,6 +22,58 @@ const marker = (color: string, opacity: number) =>
     `<path d='M1 7 C 18 4.5 36 6.8 55 5.2 S 86 4.6 99 6.2 L 98.6 16.4 C 74 18.6 46 15.6 22 17.4 S 4 17 1.4 16.2 Z' fill='${color}' fill-opacity='${opacity}'/>`,
     "0 0 100 20",
   );
+
+/** A highlighter block that covers the whole header cell, with wobbly edges. */
+const markerFull = (color: string, opacity: number) =>
+  svg(
+    `<path d='M0 1.6 C 24 .6 52 2.2 76 1.1 S 96 1.8 100 1.2 L 100 18.8 C 78 19.8 50 18.2 24 19.4 S 3 18.6 0 19.2 Z' fill='${color}' fill-opacity='${opacity}'/>`,
+    "0 0 100 20",
+  );
+
+/**
+ * The table highlighter as the user set it (Sketch style → Tables). `html:root`
+ * outranks the base rules, which use the default coral swipe.
+ */
+export function highlightCss(s: SketchSettings): string {
+  const STRENGTH = { light: 0.5, medium: 1, strong: 1.9 } as const;
+  const out: string[] = [];
+  for (const dark of [false, true]) {
+    const scope = `html:root${dark ? ".dark" : ":not(.dark)"}:not([data-sk-tables="off"])`;
+    const T = `${scope} :is([data-markdown-preview], .sk-data) table`;
+    const ink = dark ? "#f0eee8" : "#2d2a24";
+    const line = penLine(ink, dark ? 0.55 : 0.6);
+    const color = mainColor(s.color, dark);
+    if (s.highlightShape === "none") {
+      out.push(`${T} thead th { background-image: ${line} !important; background-size: 100% 4px !important; background-position: 0 100% !important; }`);
+    } else {
+      const base = s.highlightShape === "full" ? (dark ? 0.16 : 0.15) : dark ? 0.17 : 0.2;
+      const opacity = Math.min(0.85, base * STRENGTH[s.highlightStrength]);
+      // The theme accent is a CSS variable, which a data-URL image can't read, so
+      // draw it as a plain band instead of the wobbly marker.
+      const img =
+        s.color === "theme"
+          ? `linear-gradient(color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, transparent), color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, transparent))`
+          : s.highlightShape === "full"
+            ? markerFull(color, opacity)
+            : marker(color, opacity);
+      const place =
+        s.highlightShape === "full"
+          ? { size: "100% 100%", pos: "0 0" }
+          : s.highlightShape === "underline"
+            ? { size: s.color === "theme" ? "100% 18%" : "100% 30%", pos: s.color === "theme" ? "0 86%" : "0 94%" }
+            : { size: s.color === "theme" ? "100% 44%" : "100% 62%", pos: "0 76%" };
+      out.push(
+        `${T} thead th { background-image: ${img}, ${line} !important; background-size: ${place.size}, 100% 4px !important; background-position: ${place.pos}, 0 100% !important; }`,
+      );
+    }
+    out.push(
+      s.rowHover
+        ? `${T} tbody tr:hover { background-color: color-mix(in srgb, ${color} ${dark ? 9 : 6}%, transparent) !important; }`
+        : `${T} tbody tr:hover { background-color: transparent !important; }`,
+    );
+  }
+  return out.join("\n");
+}
 
 function tableRules(scope: string, ink: string, accent: string, dark: boolean): string {
   const T = `${scope} :is([data-markdown-preview], .sk-data) table`;
@@ -138,6 +192,12 @@ html.dark .sk-tl-now { --sk-now: #ec9a7c; }
 @keyframes sk-rise { from { opacity: 0; transform: translateY(4px); } }
 
 .sk-flow-svg { margin: 4px auto 0; height: auto; }
+.sk-card.sk-mermaid { padding: 14px; overflow-x: auto; }
+.sk-panel-preview .sk-card { margin: 0; }
+.sk-panel-table { margin: 8px 0 0; font-size: .8rem; }
+.sk-panel-table table { width: 100%; }
+.sk-mermaid-img { display: block; margin: 0 auto; user-select: none; }
+.sk-card[data-animate] .sk-mermaid-img { animation: sk-fade .6s ease-out both; }
 .sk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sk-flow-node { font-size: 14px; fill: var(--foreground); }
 .sk-flow-label { font-size: 12px; fill: var(--muted-foreground); }
@@ -176,6 +236,6 @@ export const STYLES = [
   KALAM_FACES,
   CHART,
   BLOCKS,
-  tableRules("html:not(.dark)", "#2d2a24", "#d97757", false),
-  tableRules("html.dark", "#f0eee8", "#ec9a7c", true),
+  tableRules('html:not(.dark):not([data-sk-tables="off"])', "#2d2a24", "#d97757", false),
+  tableRules('html.dark:not([data-sk-tables="off"])', "#f0eee8", "#ec9a7c", true),
 ].join("\n");
